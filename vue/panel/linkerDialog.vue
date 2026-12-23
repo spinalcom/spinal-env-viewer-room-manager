@@ -132,6 +132,7 @@ with this file. If not, see
 	Vue.component("RecycleScroller", RecycleScroller);
 
 	import EventBus from "../../js/event";
+	import { childrenIdsOfId } from "../../js/childrenIds";
 
 	export default {
 		name: "linkPanelContent",
@@ -241,14 +242,17 @@ with this file. If not, see
 						return child.id.get() !== nodeId;
 					});
 
-					return groupFiltered.map((el) => {
-						return {
-							id: el.id.get(),
-							name: el.name.get(),
-							color: el.color ? el.color.get() : "#000000",
-							children: SpinalGraphService.getChildrenIds(el.id.get()),
-						};
-					});
+					// (a group past 256 elements does not list them with its node on a converted hub: asked to the hub)
+					return Promise.all(
+						groupFiltered.map(async (el) => {
+							return {
+								id: el.id.get(),
+								name: el.name.get(),
+								color: el.color ? el.color.get() : "#000000",
+								children: await childrenIdsOfId(el.id.get()),
+							};
+						})
+					);
 				}
 
 				return [];
